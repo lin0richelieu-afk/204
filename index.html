@@ -149,6 +149,58 @@
   .memorial .btn-mourn:hover{background:#ffffff12;color:#fff}
   .memorial .btn-mourn:disabled{opacity:.4;cursor:not-allowed}
 
+  /* ===== 204刑期 倒计时 ===== */
+  .prison{
+    max-width:520px;margin:0 auto 30px;
+    background:linear-gradient(180deg,#1a1015,#0a0508);
+    border:1px solid var(--red);border-radius:20px;
+    padding:28px 20px;text-align:center;
+    position:relative;overflow:hidden;
+    box-shadow:0 0 40px #ff5c5c22;
+  }
+  /* 铁窗条纹背景 */
+  .prison::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg, transparent, transparent 10px, #ff5c5c0a 10px, #ff5c5c0a 20px);
+    pointer-events:none;
+  }
+  .prison h3{
+    margin:0 0 16px;color:var(--red);font-size:20px;letter-spacing:.1em;
+    text-shadow:0 0 10px #ff5c5c66;
+  }
+  
+  .countdown-container{
+    display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+    margin-bottom:20px;
+  }
+  .time-box{
+    background:#000;border:1px solid #ff5c5c44;border-radius:10px;
+    padding:8px 12px;min-width:60px;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .time-box span.num{
+    font-size:clamp(24px,6vw,32px);font-weight:bold;
+    color:var(--red);font-variant-numeric:tabular-nums;
+    text-shadow:0 0 12px #ff5c5c88;
+  }
+  .time-box span.num.blink{
+    animation:pulse 1s infinite alternate;
+  }
+  @keyframes pulse{
+    0%{opacity:1;transform:scale(1)}
+    100%{opacity:0.6;transform:scale(0.96)}
+  }
+  .time-box span.label{font-size:11px;color:#666;margin-top:4px}
+
+  .prison-progress{
+    width:90%;margin:0 auto;height:6px;background:#ffffff10;
+    border-radius:3px;overflow:hidden;
+  }
+  .prison-progress i{
+    display:block;height:100%;background:var(--red);
+    box-shadow:0 0 10px var(--red);transition:width 1s linear;
+  }
+
   .float{
     position:fixed;bottom:-40px;pointer-events:none;z-index:999;
     font-size:26px;animation:floatUp linear forwards;
@@ -245,10 +297,13 @@
     .quiz{padding:20px 14px}
     .vol-wrap{bottom:60px}
     .vol-slider{width:90px}
+    .countdown-container{gap:6px}
+    .time-box{padding:6px 8px;min-width:50px}
   }
   @media (prefers-reduced-motion: reduce){
     .float{display:none}
     .bar i{transition:none}
+    .time-box span.num.blink{animation:none}
   }
 </style>
 </head>
@@ -279,6 +334,40 @@
     <h3>沉痛悼念伟大舍友张雨晨</h3>
     <div class="timer idle" id="mournTimer">点击下方按钮开始默哀</div>
     <button class="btn-mourn" id="mournBtn" onclick="startMourn()">🕯️ 点击默哀（30秒）</button>
+  </div>
+
+  <!-- 204刑期 -->
+  <h2>204刑期</h2>
+  <div class="prison">
+    <h3>⏳ 倒计时</h3>
+    
+    <!-- 正常倒计时框 -->
+    <div class="countdown-container" id="cd-container">
+      <div class="time-box">
+        <span class="num" id="cd-days">00</span>
+        <span class="label">天</span>
+      </div>
+      <div class="time-box">
+        <span class="num" id="cd-hours">00</span>
+        <span class="label">时</span>
+      </div>
+      <div class="time-box">
+        <span class="num" id="cd-mins">00</span>
+        <span class="label">分</span>
+      </div>
+      <div class="time-box">
+        <span class="num blink" id="cd-secs">00</span>
+        <span class="label">秒</span>
+      </div>
+    </div>
+
+    <!-- 结束后的“暂无” -->
+    <div id="cd-empty" style="display:none; font-size: 36px; font-weight: bold; color: var(--sub); letter-spacing: 0.2em; padding: 12px 0;">暂无</div>
+
+    <!-- 进度条 -->
+    <div class="prison-progress" id="cd-progress-container">
+      <i id="prison-progress-bar" style="width:0%"></i>
+    </div>
   </div>
 </div>
 
@@ -341,6 +430,58 @@ mates.forEach(m => {
   `;
   matesEl.appendChild(card);
 });
+
+/* ===== 204刑期 倒计时逻辑 ===== */
+// 设置为 12月12日 0点
+const releaseDate = new Date("2026-12-12T00:00:00").getTime();
+// 总共 13 天
+const totalDuration = 13 * 24 * 60 * 60 * 1000; 
+
+const cdDays = document.getElementById("cd-days");
+const cdHours = document.getElementById("cd-hours");
+const cdMins = document.getElementById("cd-mins");
+const cdSecs = document.getElementById("cd-secs");
+const progressBar = document.getElementById("prison-progress-bar");
+
+function updateCountdown() {
+  const now = new Date().getTime();
+  const distance = releaseDate - now;
+
+  const cdContainer = document.getElementById("cd-container");
+  const cdEmpty = document.getElementById("cd-empty");
+  const progressContainer = document.getElementById("cd-progress-container");
+
+  // 时间到了，显示“暂无”
+  if (distance < 0) {
+    cdContainer.style.display = "none";
+    progressContainer.style.display = "none";
+    cdEmpty.style.display = "block";
+    return;
+  }
+
+  // 正常显示
+  cdContainer.style.display = "flex";
+  progressContainer.style.display = "block";
+  cdEmpty.style.display = "none";
+
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+  cdDays.textContent = String(days).padStart(2, '0');
+  cdHours.textContent = String(hours).padStart(2, '0');
+  cdMins.textContent = String(minutes).padStart(2, '0');
+  cdSecs.textContent = String(seconds).padStart(2, '0');
+
+  // 进度条
+  let progress = 100 - (distance / totalDuration * 100);
+  progress = Math.max(0, Math.min(100, progress));
+  progressBar.style.width = progress + "%";
+}
+
+updateCountdown(); 
+setInterval(updateCountdown, 1000); 
 
 /* 猜猜我是谁 */
 let current = null;
