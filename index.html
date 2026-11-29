@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宿舍整活基地</title>
+<style>
+  :root{
+    --bg:#0b0f14; --bg2:#121a24; --card:#16212e; --line:#ffffff14;
+    --text:#dfe7ef; --sub:#8fa0b5;
+    --green:#3ddc97; --pink:#ff6b9d; --gold:#ffd166; --red:#ff5c5c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 0%, #1f3b3a 0%, transparent 45%),
+      radial-gradient(circle at 85% 10%, #3a1f2e 0%, transparent 45%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    color:var(--text);
+    font-family:"Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:26px 16px 60px}
+
+  header{text-align:center;margin-bottom:26px}
+  h1{
+    margin:0 0 8px;
+    font-size:clamp(28px,6vw,44px);
+    color:var(--green);
+    letter-spacing:.1em;
+    text-shadow:0 0 18px #3ddc9766;
+    cursor:pointer;user-select:none;
+    transition:transform .1s;
+  }
+  h1:active{transform:scale(.98)}
+  .motto{margin:0;color:var(--sub);font-size:14px;letter-spacing:.14em}
+
+  h2{
+    font-size:20px;margin:0 0 14px;color:var(--gold);
+    display:flex;align-items:center;gap:8px;
+  }
+  h2::before{content:"";width:4px;height:20px;background:var(--gold);border-radius:2px}
+
+  .mates{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+    gap:14px;margin-bottom:34px;
+  }
+  .mate{
+    background:linear-gradient(180deg,var(--card),#101823);
+    border:1px solid var(--line);border-radius:16px;
+    padding:16px;transition:transform .2s,border-color .2s;
+  }
+  .mate:hover{transform:translateY(-4px);border-color:var(--green)}
+  .mate .nick{font-size:18px;font-weight:bold;color:var(--text)}
+  .mate .real{font-size:12px;color:var(--sub);margin-top:4px}
+  .mate .quote{
+    font-size:14px;color:#b9c7d6;line-height:1.6;
+    margin:10px 0 14px;padding-left:10px;
+    border-left:2px solid var(--pink);min-height:44px;
+  }
+  .danger{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;margin-bottom:5px}
+  .bar{height:8px;background:#ffffff10;border-radius:4px;overflow:hidden}
+  .bar i{
+    display:block;height:100%;border-radius:4px;
+    background:linear-gradient(90deg,var(--green),var(--gold),var(--red));
+    transition:width 1s ease;
+  }
+
+  .quiz{
+    background:linear-gradient(180deg,var(--card),#101823);
+    border:1px solid var(--line);border-radius:20px;
+    padding:24px 20px;margin-bottom:30px;
+  }
+  .quote-big{
+    text-align:center;font-size:clamp(18px,4vw,24px);
+    color:var(--pink);line-height:1.8;
+    margin:14px 0 22px;min-height:60px;
+    text-shadow:0 0 16px #ff6b9d44;
+  }
+  .row{
+    display:flex;gap:10px;max-width:520px;margin:0 auto;
+    flex-wrap:wrap;justify-content:center;
+  }
+  .row input{
+    flex:1;min-width:180px;padding:12px 16px;
+    border-radius:12px;border:1px solid var(--line);
+    background:#0b131c;color:var(--text);font-size:15px;
+    outline:none;transition:border-color .2s;
+  }
+  .row input:focus{border-color:var(--green)}
+  .btn{
+    padding:12px 22px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--green),#2bb57a);
+    color:#05130c;font-weight:bold;font-size:15px;cursor:pointer;
+    transition:transform .15s,filter .15s;
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub)}
+  .result{
+    text-align:center;margin-top:16px;min-height:26px;font-size:15px;
+    transition:color .2s;
+  }
+  .result.ok{color:var(--green)}
+  .result.bad{color:var(--red)}
+  .shake{animation:shake .35s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(4px)}
+  }
+
+  .memorial{
+    max-width:520px;margin:0 auto 30px;
+    background:linear-gradient(180deg,#1a1a1a,#0a0a0a);
+    border:1px solid #ffffff22;border-radius:20px;
+    padding:28px 20px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .memorial::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 0%, #ffffff10, transparent 60%);
+    pointer-events:none;
+  }
+  .memorial .candle{font-size:34px;margin-bottom:8px;filter:grayscale(.2)}
+  .memorial h3{
+    margin:0 0 18px;color:#e0e0e0;font-size:18px;letter-spacing:.06em;
+  }
+  .memorial .timer{
+    font-size:clamp(40px,10vw,64px);font-weight:bold;
+    color:#ff5c5c;font-variant-numeric:tabular-nums;
+    line-height:1;margin:10px 0 18px;
+    text-shadow:0 0 24px #ff5c5c66;
+    min-height:70px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .memorial .timer.idle{color:#555;font-size:14px;font-weight:normal;text-shadow:none}
+  .memorial .timer.done{color:#3ddc97;font-size:20px;font-weight:bold;text-shadow:0 0 24px #3ddc9766}
+  .memorial .btn-mourn{
+    padding:11px 26px;border:1px solid #ffffff33;border-radius:999px;
+    background:transparent;color:#ccc;font-size:14px;cursor:pointer;
+    transition:all .2s;
+  }
+  .memorial .btn-mourn:hover{background:#ffffff12;color:#fff}
+  .memorial .btn-mourn:disabled{opacity:.4;cursor:not-allowed}
+
+  .float{
+    position:fixed;bottom:-40px;pointer-events:none;z-index:999;
+    font-size:26px;animation:floatUp linear forwards;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) scale(.6);opacity:0}
+    12%{opacity:1}
+    100%{transform:translateY(-105vh) scale(1.3) rotate(20deg);opacity:0}
+  }
+
+  .overlay{
+    position:fixed;inset:0;background:#000000cc;
+    backdrop-filter:blur(6px);
+    display:flex;align-items:center;justify-content:center;
+    z-index:9999;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .egg{
+    max-width:400px;width:100%;
+    background:linear-gradient(160deg,#1c1520,#0d0a12);
+    border:1px solid var(--pink);border-radius:20px;
+    padding:28px 24px;text-align:center;
+    box-shadow:0 0 60px #ff6b9d44;
+    transform:scale(.9);transition:transform .3s;
+  }
+  .overlay.show .egg{transform:scale(1)}
+  .egg h3{margin:0 0 18px;color:var(--pink);font-size:22px}
+  .egg .btn-tape{
+    padding:12px 28px;border:none;border-radius:999px;
+    background:linear-gradient(135deg,var(--pink),#c94a76);
+    color:#fff;font-size:15px;font-weight:bold;cursor:pointer;
+    box-shadow:0 8px 24px #ff6b9d44;
+    transition:transform .15s,filter .15s;
+  }
+  .egg .btn-tape:hover{filter:brightness(1.1)}
+  .egg .btn-tape:active{transform:scale(.96)}
+  .egg .playing{
+    margin-top:14px;font-size:12px;color:#ff9fbd;min-height:18px;
+    letter-spacing:.1em;
+  }
+  .egg .playing.on::before{
+    content:"";display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:#ff5c5c;margin-right:6px;vertical-align:middle;
+    animation:blink 1s infinite;
+  }
+  @keyframes blink{50%{opacity:.2}}
+  .egg .close{
+    display:block;margin:20px auto 0;
+    padding:10px 24px;border:1px solid #ffffff33;border-radius:10px;
+    background:transparent;color:#bbb;cursor:pointer;font-size:14px;
+  }
+  .egg .close:hover{background:#ffffff10;color:#fff}
+
+  /* ===== 左下角：音量 + 播放按钮 ===== */
+  .bgm-btn{
+    position:fixed;left:14px;bottom:14px;z-index:9998;
+    padding:10px 16px;border:none;border-radius:999px;
+    background:linear-gradient(135deg,var(--gold),#ffb45c);
+    color:#1a1206;font-size:13px;font-weight:bold;cursor:pointer;
+    box-shadow:0 8px 22px #00000066;
+    transition:transform .15s;
+  }
+  .bgm-btn:active{transform:scale(.95)}
+
+  .vol-wrap{
+    position:fixed;left:14px;bottom:64px;z-index:9998;
+    display:flex;align-items:center;gap:6px;
+    padding:6px 10px;border-radius:999px;
+    background:#000000aa;border:1px solid var(--line);
+    backdrop-filter:blur(4px);
+  }
+  .vol-wrap span{font-size:12px;color:var(--sub)}
+  .vol-slider{
+    width:110px;height:4px;
+    -webkit-appearance:none;appearance:none;
+    background:#ffffff22;border-radius:2px;
+    outline:none;cursor:pointer;
+  }
+  .vol-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--gold);border:none;cursor:pointer;
+    box-shadow:0 2px 8px #00000066;
+  }
+  .vol-slider::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--gold);border:none;cursor:pointer;
+  }
+
+  @media (max-width:480px){
+    .wrap{padding:20px 12px 40px}
+    .mates{grid-template-columns:1fr}
+    .quiz{padding:20px 14px}
+    .vol-wrap{bottom:60px}
+    .vol-slider{width:90px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .float{display:none}
+    .bar i{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">加载中...</h1>
+    <p class="motto" id="motto"></p>
+  </header>
+
+  <h2>舍友图鉴</h2>
+  <div class="mates" id="mates"></div>
+
+  <h2>猜猜我是谁</h2>
+  <section class="quiz">
+    <div class="quote-big" id="quizQuote">点击下面按钮开始猜题</div>
+    <div class="row">
+      <input id="quizInput" placeholder="输入舍友名字或外号" autocomplete="off">
+      <button class="btn" onclick="submitGuess()">确定</button>
+      <button class="btn ghost" onclick="newQuestion()">换一题</button>
+    </div>
+    <div class="result" id="quizResult"></div>
+  </section>
+
+  <h2>经典战役</h2>
+  <div class="memorial">
+    <div class="candle">🕯️</div>
+    <h3>沉痛悼念伟大舍友张雨晨</h3>
+    <div class="timer idle" id="mournTimer">点击下方按钮开始默哀</div>
+    <button class="btn-mourn" id="mournBtn" onclick="startMourn()">🕯️ 点击默哀（30秒）</button>
+  </div>
+</div>
+
+<!-- 背景音乐（可选） -->
+<audio id="bgm" src="bgm.mp3" loop preload="none"></audio>
+
+<!-- 左下角音量滑块 -->
+<div class="vol-wrap">
+  <span>🔊</span>
+  <input type="range" id="volSlider" class="vol-slider"
+         min="0" max="100" value="35"
+         oninput="setVolume(this.value)" aria-label="音量">
+</div>
+
+<!-- 左下角播放按钮 -->
+<button class="bgm-btn" id="bgmBtn" onclick="toggleBgm()">🎵 播放音乐</button>
+
+<!-- 彩蛋：连点标题5下弹出录音 -->
+<div class="overlay" id="eggOverlay">
+  <div class="egg">
+    <h3>神秘录音</h3>
+    <button class="btn-tape" id="tapeBtn" onclick="toggleTape()">▶ 播放录音</button>
+    <div class="playing" id="tapeStatus"></div>
+    <button class="close" onclick="closeEgg()">关闭</button>
+  </div>
+</div>
+
+<script>
+/* ============ 改这里：宿舍名、舍训、9个舍友 ============ */
+const dormName = "204宿舍";
+const motto = "舍训：听老蛤指挥，能打胜仗";
+
+const mates = [
+  { real: "刘子健", nick: "牛子",     quote: "满喜合（空悲切）",         quiz: "把1kg的重物举高500m",             danger: 40 },
+  { real: "刘宇桐", nick: "刘子桐",   quote: "天天就知道卷",             quiz: "行走的报考指南",           danger: 35 },
+  { real: "刘鑫",   nick: "仨牛鑫",   quote: "深藏不露，死不认账",       quiz: "你说啥呢，你又造谣",                 danger: 45 },
+  { real: "张雨晨", nick: "臭烟枪",   quote: "真他妈的我没招了",           quiz: "戒了，最后一根",         danger: 85 },
+  { real: "王紫轩", nick: "紫色的紫", quote: "没带表",                   quiz: "耳朵最好使之人",               danger: 35 },
+  { real: "金墨林", nick: "……迷弟", quote: "我要吃……",               quiz: "都说！",                   danger: 60 },
+  { real: "韩嘉霖", nick: "舍长",     quote: "你指望我写自己坏话吗",     quiz: "花蛤",                 danger: 9178 },
+  { real: "吴弈凡", nick: "吴二凡",   quote: "深夜伤感电台",             quiz: "我给你分析一波",                danger: 78 },
+  { real: "曹子丰", nick: "带劲哥",   quote: "204第一深情",                quiz: "魔法与预言之神",                 danger: 75 }
+];
+/* ==================================================== */
+
+document.getElementById("title").textContent = dormName + " · 整活基地";
+document.getElementById("motto").textContent = motto;
+
+const matesEl = document.getElementById("mates");
+mates.forEach(m => {
+  const card = document.createElement("div");
+  card.className = "mate";
+  const barWidth = Math.min(m.danger, 100);
+  card.innerHTML = `
+    <div class="nick">${m.nick}</div>
+    <div class="real">真名：${m.real}</div>
+    <div class="quote">“${m.quote}”</div>
+    <div class="danger"><span>危险指数</span><span>${m.danger}</span></div>
+    <div class="bar"><i style="width:${barWidth}%"></i></div>
+  `;
+  matesEl.appendChild(card);
+});
+
+/* 猜猜我是谁 */
+let current = null;
+const quoteEl = document.getElementById("quizQuote");
+const inputEl = document.getElementById("quizInput");
+const resultEl = document.getElementById("quizResult");
+
+function newQuestion(){
+  let idx;
+  do {
+    idx = Math.floor(Math.random() * mates.length);
+  } while (mates.length > 1 && current && mates[idx] === current);
+  current = mates[idx];
+  quoteEl.textContent = "“" + current.quiz + "”";
+  resultEl.textContent = "";
+  resultEl.className = "result";
+  inputEl.value = "";
+  inputEl.focus();
+}
+
+function submitGuess(){
+  if (!current) { newQuestion(); return; }
+  const val = inputEl.value.trim();
+  if (!val) return;
+  if (val === current.nick || val === current.real) {
+    resultEl.textContent = `正确！是 ${current.nick}（${current.real}）`;
+    resultEl.className = "result ok";
+    playWin();
+    spawnFloat(12);
+    current = null;
+    setTimeout(newQuestion, 1400);
+  } else {
+    resultEl.textContent = "不对，再想想～";
+    resultEl.className = "result bad";
+    inputEl.classList.add("shake");
+    setTimeout(() => inputEl.classList.remove("shake"), 400);
+  }
+}
+
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter") submitGuess();
+});
+
+/* 音频上下文 */
+let audioCtx = null;
+function getCtx(){
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+/* 猜对音效 */
+function playWin(){
+  try {
+    const a = new Audio("win.mp3");
+    a.volume = getVolume();
+    const p = a.play();
+    if (p && p.catch) p.catch(synthWin);
+  } catch (e) {
+    synthWin();
+  }
+}
+function synthWin(){
+  try {
+    const ctx = getCtx();
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = f;
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + i * 0.12;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.28 * getVolume() + 0.02, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      o.start(t); o.stop(t + 0.38);
+    });
+  } catch (e) { console.log(e); }
+}
+
+function spawnFloat(n, symbols){
+  symbols = symbols || ["✨","🎉","😂","💯","🔥","🤣"];
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const el = document.createElement("div");
+      el.className = "float";
+      el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.animationDuration = (2.4 + Math.random() * 1.6) + "s";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }, i * 90);
+  }
+}
+
+/* ============ 默哀 30 秒 ============ */
+let mournInterval = null;
+let mournLeft = 30;
+const mournTimerEl = document.getElementById("mournTimer");
+const mournBtn = document.getElementById("mournBtn");
+
+function startMourn(){
+  if (mournInterval) return;
+  mournLeft = 30;
+  mournBtn.disabled = true;
+  mournBtn.textContent = "默哀进行中…";
+  mournTimerEl.className = "timer";
+  mournTimerEl.textContent = mournLeft + "s";
+  spawnFloat(14, ["🕯️","🤍","🕯️","🕊️"]);
+
+  mournInterval = setInterval(() => {
+    mournLeft--;
+    if (mournLeft > 0) {
+      mournTimerEl.textContent = mournLeft + "s";
+      if (mournLeft === 20 || mournLeft === 10) spawnFloat(6, ["🕯️","🤍"]);
+    } else {
+      clearInterval(mournInterval);
+      mournInterval = null;
+      mournTimerEl.className = "timer done";
+      mournTimerEl.textContent = "默哀完毕";
+      mournBtn.textContent = "🕯️ 再默哀一次";
+      mournBtn.disabled = false;
+      spawnFloat(18, ["🤍","🕊️","🕯️"]);
+      playMournEnd();
+    }
+  }, 1000);
+}
+
+function playMournEnd(){
+  try {
+    const ctx = getCtx();
+    [196, 146.83].forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.value = f;
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + i * 0.25;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.3 * getVolume() + 0.02, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.8);
+      o.start(t); o.stop(t + 1.9);
+    });
+  } catch (e) { console.log(e); }
+}
+
+/* ============ 彩蛋：连点标题5下 → 录音 ============ */
+let clickCount = 0;
+let clickTimer = null;
+const titleEl = document.getElementById("title");
+const eggOverlay = document.getElementById("eggOverlay");
+
+titleEl.addEventListener("click", () => {
+  clickCount++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => { clickCount = 0; }, 1200);
+  if (clickCount >= 5) {
+    clickCount = 0;
+    eggOverlay.classList.add("show");
+  }
+});
+
+function closeEgg(){
+  eggOverlay.classList.remove("show");
+  stopTape();
+}
+eggOverlay.addEventListener("click", e => {
+  if (e.target === eggOverlay) closeEgg();
+});
+
+/* 录音播放 */
+let tapePlaying = false;
+const tapeBtn = document.getElementById("tapeBtn");
+const tapeStatus = document.getElementById("tapeStatus");
+let tapeAudio = null;
+let tapeNodes = null;
+let tapeLoopTimer = null;
+
+function toggleTape(){
+  if (tapePlaying) stopTape();
+  else playTape();
+}
+
+function playTape(){
+  tapePlaying = true;
+  tapeBtn.textContent = "⏸ 停止录音";
+  tapeStatus.textContent = "正在播放……";
+  tapeStatus.className = "playing on";
+
+  try {
+    if (!tapeAudio) {
+      tapeAudio = new Audio("secret.mp3");
+      tapeAudio.loop = true;
+    }
+    tapeAudio.currentTime = 0;
+    tapeAudio.volume = getVolume();
+    const p = tapeAudio.play();
+    if (p && p.catch) p.catch(synthesizeTape);
+    tapeAudio.onerror = synthesizeTape;
+  } catch (e) {
+    synthesizeTape();
+  }
+}
+
+function synthesizeTape(){
+  try {
+    const ctx = getCtx();
+    stopSynth();
+    const master = ctx.createGain();
+    master.gain.value = 0.18 * getVolume() + 0.02;
+    master.connect(ctx.destination);
+
+    const hum = ctx.createOscillator();
+    hum.type = "sawtooth";
+    hum.frequency.value = 55;
+
+    const humGain = ctx.createGain();
+    humGain.gain.value = 0.08;
+    hum.connect(humGain);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 400;
+    humGain.connect(lp); lp.connect(master);
+    hum.start();
+
+    tapeLoopTimer = setInterval(() => {
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "square";
+      o.frequency.value = 800 + Math.random() * 1200;
+      o.connect(g); g.connect(master);
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.start(t); o.stop(t + 0.1);
+    }, 420);
+
+    tapeNodes = { master, hum };
+  } catch (e) {
+    tapeStatus.textContent = "播放失败";
+    tapeStatus.className = "playing";
+    tapePlaying = false;
+    tapeBtn.textContent = "▶ 播放录音";
+  }
+}
+
+function stopSynth(){
+  if (tapeLoopTimer) { clearInterval(tapeLoopTimer); tapeLoopTimer = null; }
+  if (tapeNodes) {
+    try { tapeNodes.hum.stop(); } catch(e){}
+    try { tapeNodes.master.disconnect(); } catch(e){}
+    tapeNodes = null;
+  }
+}
+
+function stopTape(){
+  tapePlaying = false;
+  tapeBtn.textContent = "▶ 播放录音";
+  tapeStatus.textContent = "";
+  tapeStatus.className = "playing";
+  if (tapeAudio) { tapeAudio.pause(); tapeAudio.currentTime = 0; }
+  stopSynth();
+}
+
+/* ============ 背景音乐 + 音量 ============ */
+const bgm = document.getElementById("bgm");
+const bgmBtn = document.getElementById("bgmBtn");
+const volSlider = document.getElementById("volSlider");
+
+function getVolume(){
+  const v = Number(volSlider.value);
+  return Math.max(0, Math.min(100, v)) / 100;
+}
+
+function setVolume(v){
+  const vol = Math.max(0, Math.min(100, Number(v))) / 100;
+  bgm.volume = vol;
+  if (tapeAudio) tapeAudio.volume = vol;
+  const label = document.querySelector(".vol-wrap span");
+  if (label) {
+    label.textContent = vol === 0 ? "🔇" : vol < 0.5 ? "🔉" : "🔊";
+  }
+}
+
+function toggleBgm(){
+  if (bgm.paused) {
+    bgm.volume = getVolume();
+    bgm.play().then(() => {
+      bgmBtn.textContent = "⏸ 暂停音乐";
+    }).catch(() => {
+      bgmBtn.textContent = "🎵 播放音乐";
+      console.log("bgm.mp3 不存在或播放被拦截");
+    });
+  } else {
+    bgm.pause();
+    bgmBtn.textContent = "🎵 播放音乐";
+  }
+}
+
+/* 初始化 */
+newQuestion();
+setVolume(volSlider.value);
+</script>
+</body>
+</html>
